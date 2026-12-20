@@ -13,8 +13,18 @@ async function post(path, body) {
   return res.json();
 }
 
-// The three field names must match your backend's CheckRequest exactly.
+// Asks the backend for data without sending anything.
+async function get(path) {
+  const res = await fetch(API + path);
+  if (!res.ok) throw new Error("Server error " + res.status);
+  return res.json();
+}
+
+// Field names must match your backend's request schemas exactly.
 export const checkTransaction = (amount, hour, isNewMerchant) =>
   post("/check-transaction", { amount: Number(amount), hour: Number(hour), is_new_merchant: isNewMerchant });
 
-// Subscriptions and predict-balance functions will be added once we know their request fields.
+export const getSampleData = () => get("/sample-data"); // -> { transactions: [{date, merchant, amount}] }
+export const getSubscriptions = (transactions) => post("/subscriptions", { transactions }); // -> { subscriptions: [...] }
+export const predictBalance = (balance, transactions) =>
+  post("/predict-balance", { balance: Number(balance), transactions });
