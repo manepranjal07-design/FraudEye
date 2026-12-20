@@ -1,11 +1,12 @@
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 
-// https://vite.dev/config/
 export default defineConfig({
-  devtools: {
-    // Remove this `apply` property to enable devtools for build as well
-    apply: 'serve',
+  plugins: [react(), tailwindcss()], // turn on React and Tailwind
+  server: {
+    // Any request starting with /api is forwarded to FastAPI,
+    // so we avoid CORS errors without touching the backend.
+    proxy: { "/api": "http://127.0.0.1:8000" },
   },
-  plugins: [react()],
-})
+});
