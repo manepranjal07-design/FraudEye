@@ -1,11 +1,17 @@
 // App shell with a simple menu. Add a page here only after its file has code (an empty file crashes the app).
 import { useState } from "react";
 import CheckTransaction from "./pages/CheckTransaction";
+import ScanPay from "./pages/ScanPay";
+import Dashboard from "./pages/Dashboard";
+import History from "./pages/History";
 import Subscriptions from "./pages/Subscriptions";
 import RunwayPredictor from "./pages/RunwayPredictor";
 
 const TABS = [
   { id: "check", label: "Check payment", Page: CheckTransaction },
+  { id: "scan", label: "Scan QR", Page: ScanPay },
+  { id: "dash", label: "Dashboard", Page: Dashboard },
+  { id: "history", label: "History", Page: History },
   { id: "subs", label: "Subscriptions", Page: Subscriptions },
   { id: "runway", label: "Runway", Page: RunwayPredictor },
 ];
@@ -16,7 +22,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      <header className="mx-auto max-w-xl px-4 pt-6">
+      <header className="mx-auto max-w-3xl px-4 pt-6">
         <h1 className="font-display text-3xl font-bold">UPI Guardian</h1>
         <p className="text-muted">Check a payment before you send it.</p>
         <nav className="mt-4 flex flex-wrap gap-2" aria-label="Main">
@@ -33,7 +39,8 @@ export default function App() {
           ))}
         </nav>
       </header>
-      <main><Page /></main>
+      {/* key={tab} remounts the page on each switch, so History always shows the latest checks */}
+      <main key={tab}><Page /></main>
     </div>
   );
 }
