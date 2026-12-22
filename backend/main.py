@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from data_gen import generate_sample_history
 from fraud_engine import check_transaction, find_subscriptions, predict_balance
 
-app = FastAPI(title="UPI Guardian API")
+app = FastAPI(title="FraudEye API")
 
 # CORS lets the website (a different address) call this server
 app.add_middleware(

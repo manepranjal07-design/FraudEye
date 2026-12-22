@@ -23,7 +23,7 @@ export default function App() {
   return (
     <div className="min-h-screen">
       <header className="mx-auto max-w-3xl px-4 pt-6">
-        <h1 className="font-display text-3xl font-bold">UPI Guardian</h1>
+        <h1 className="font-display text-3xl font-bold">FraudEye</h1>
         <p className="text-muted">Check a payment before you send it.</p>
         <nav className="mt-4 flex flex-wrap gap-2" aria-label="Main">
           {TABS.map((t) => (
