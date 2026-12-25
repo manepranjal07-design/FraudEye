@@ -28,7 +28,7 @@ def check_transaction(amount, hour, is_new_merchant):
     if is_new_merchant:
         score += 10
         reasons.append("You have never paid this merchant before.")
-    if not reasons and score >= 60:
+    if not reasons and score >= 40:
         reasons.append("This payment looks different from your normal pattern.")
 
     score = int(max(0, min(100, score)))

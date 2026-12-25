@@ -1,10 +1,12 @@
 // Main demo screen: sends a payment to /check-transaction and shows the result with your own components.
 import { useState } from "react";
+import UpiIdField, { scamWordsIn, isValidUpi } from "./UpiIdField";
 import GlassCard from "../components/GlassCard";
 import RiskRing from "../components/RiskRing";
 import RiskBadge from "../components/RiskBadge";
 import { checkTransaction } from "../api";
 import { addHistory } from "../history";
+import MessageCheck from "./MessageCheck";
 
 // Advice shown under the badge for each risk level
 const TIP = {
@@ -20,7 +22,22 @@ const levelOf = (r) => {
   return r.risk_score >= 60 ? "high" : r.risk_score >= 30 ? "medium" : "low";
 };
 
+// Adds extra risk when the UPI ID contains scam words
+const addUpiRisk = (r, upiId) => {
+  const found = scamWordsIn(upiId.trim());
+  if (!found.length) return r; // nothing suspicious: keep the backend result
+  const score = Math.min(99, r.risk_score + 40);
+  const level = levelOf(r) === "high" || score >= 60 ? "high" : "medium";
+  return {
+    ...r,
+    risk_score: score,
+    risk_level: level,
+    explanation: `The UPI ID contains "${found.join(", ")}", a word often used in scams.`,
+  };
+};
+
 export default function CheckTransaction() {
+  const [upiId, setUpiId] = useState("");
   const [amount, setAmount] = useState("");
   const [hour, setHour] = useState(String(new Date().getHours())); // current hour by default
   const [isNew, setIsNew] = useState(false);
@@ -29,17 +46,18 @@ export default function CheckTransaction() {
   const [loading, setLoading] = useState(false);
 
   // One-click examples for your demo video
-  const fill = (a, h, n) => { setAmount(String(a)); setHour(String(h)); setIsNew(n); setError(""); };
+  const fill = (a, h, n) => { setUpiId(""); setAmount(String(a)); setHour(String(h)); setIsNew(n); setError(""); setResult(null); };
 
   async function submit(e) {
     e.preventDefault(); // stops the browser from reloading the page
     const h = Number(hour);
+    if (upiId.trim() && !isValidUpi(upiId)) return setError("Enter a valid UPI ID or leave it empty.");
     if (!(Number(amount) > 0)) return setError("Enter an amount greater than 0.");
     if (!Number.isInteger(h) || h < 0 || h > 23) return setError("Hour must be a whole number from 0 to 23.");
     setLoading(true);
     setError("");
     try {
-      const r = await checkTransaction(amount, h, isNew);
+      const r = addUpiRisk(await checkTransaction(amount, h, isNew), upiId);
       setResult(r);
       // Save this check so the History and Dashboard pages can show it
       addHistory({ amount: Number(amount), hour: h, isNew, score: Math.round(r.risk_score), level: levelOf(r), time: new Date().toISOString() });
@@ -57,6 +75,9 @@ export default function CheckTransaction() {
       <GlassCard>
         <form onSubmit={submit} noValidate className="space-y-4">
           <h2 className="font-display text-2xl font-bold">Check before you pay</h2>
+
+          <UpiIdField className={field} value={upiId}
+            onChange={(v) => { setUpiId(v); setError(""); setResult(null); }} />
 
           <label className="block text-sm text-muted">Amount (₹)
             <input className={field} type="number" min="1" value={amount} placeholder="500"
@@ -91,7 +112,7 @@ export default function CheckTransaction() {
         {result && (
           <GlassCard>
             <div className="flex flex-col items-center gap-3 text-center">
-              <RiskRing score={Math.round(result.risk_score)} />
+              <RiskRing score={Math.round(result.risk_score)} level={level.toUpperCase()} />
               <RiskBadge level={level.toUpperCase()} />
               <p className="font-semibold">{TIP[level]}</p>
               <p className="text-muted">{result.explanation}</p>
@@ -99,6 +120,7 @@ export default function CheckTransaction() {
           </GlassCard>
         )}
       </div>
+       <MessageCheck />
     </div>
   );
 }
